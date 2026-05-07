@@ -1,0 +1,116 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Hospital Procurement Dashboard — Light slate enterprise theme.
+   All colors MUST be HSL. Components consume semantic tokens, never raw colors. */
+
+@layer base {
+  :root {
+    /* Surfaces */
+    --background: 210 20% 98%;
+    --foreground: 222 47% 11%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+
+    /* Brand — indigo accent */
+    --primary: 231 60% 52%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 215 25% 95%;
+    --secondary-foreground: 222 47% 18%;
+
+    --muted: 215 25% 96%;
+    --muted-foreground: 215 16% 45%;
+
+    --accent: 231 60% 96%;
+    --accent-foreground: 231 60% 35%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 215 20% 90%;
+    --input: 215 20% 90%;
+    --ring: 231 60% 52%;
+
+    --radius: 0.625rem;
+
+    /* Procurement phase tokens (bg-tinted, fg-strong) */
+    --phase-planning: 215 16% 90%;
+    --phase-planning-foreground: 215 25% 27%;
+    --phase-tendering: 210 90% 92%;
+    --phase-tendering-foreground: 215 80% 35%;
+    --phase-awarded: 231 70% 92%;
+    --phase-awarded-foreground: 231 60% 40%;
+    --phase-delivery: 38 95% 90%;
+    --phase-delivery-foreground: 28 80% 35%;
+    --phase-commissioning: 270 70% 93%;
+    --phase-commissioning-foreground: 270 55% 40%;
+    --phase-closed: 142 55% 90%;
+    --phase-closed-foreground: 142 60% 25%;
+
+    /* Deliverable status tokens */
+    --status-not-started: 215 16% 88%;
+    --status-not-started-foreground: 215 25% 30%;
+    --status-in-progress: 210 90% 88%;
+    --status-in-progress-foreground: 215 80% 35%;
+    --status-submitted: 270 70% 90%;
+    --status-submitted-foreground: 270 55% 38%;
+    --status-approved: 142 55% 88%;
+    --status-approved-foreground: 142 60% 25%;
+    --status-blocked: 0 80% 92%;
+    --status-blocked-foreground: 0 70% 38%;
+
+    /* Bottleneck row age tints */
+    --row-warn: 45 95% 95%;
+    --row-warn-border: 38 90% 70%;
+    --row-danger: 0 85% 96%;
+    --row-danger-border: 0 75% 75%;
+
+    /* Sidebar */
+    --sidebar-background: 222 47% 11%;
+    --sidebar-foreground: 215 25% 85%;
+    --sidebar-primary: 231 70% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 222 47% 18%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 222 47% 18%;
+    --sidebar-ring: 231 70% 60%;
+  }
+
+  .dark {
+    --background: 222 30% 8%;
+    --foreground: 210 40% 98%;
+    --card: 222 30% 11%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222 30% 11%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 231 70% 60%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 222 25% 17%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 222 25% 17%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 222 25% 17%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 222 25% 18%;
+    --input: 222 25% 18%;
+    --ring: 231 70% 60%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+}
