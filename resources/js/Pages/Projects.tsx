@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
-import { Head, Link, router } from "@inertiajs/react";
-import { Plus, ArrowRight, Search } from "lucide-react";
+import { Head, Link, router, usePage } from "@inertiajs/react";
+import { Plus, ArrowRight, Search, Download } from "lucide-react";
 import { PageHeader } from "@/Components/common/PageHeader";
 import { Button } from "@/Components/ui/button";
 import { Input } from "@/Components/ui/input";
@@ -37,20 +37,24 @@ interface Phase {
 
 /**
  * Projects Page Component
- * 
+ *
  * Displays a searchable and filterable table of all hospital procurement projects.
  * Includes functionality to add, edit, and delete projects.
- * 
+ *
  * @param {Object} props
  * @param {ProjectItem[]} props.projects - List of projects from the backend
  * @param {Phase[]} props.phases - Procurement phases for filtering and forms
  * @param {Phase[]} props.teamSetups - Team setup options for forms
  */
-const Projects = ({ projects, phases, teamSetups }: { 
-  projects: ProjectItem[], 
-  phases: Phase[], 
-  teamSetups: Phase[] 
+const Projects = ({ projects, phases, teamSetups }: {
+  projects: ProjectItem[],
+  phases: Phase[],
+  teamSetups: Phase[]
 }) => {
+  // Ambil data auth dari shared props Inertia
+  const { auth } = usePage<any>().props;
+  const isSuperAdmin = auth.user?.role === 'admin'; // Sesuaikan jika string role Anda adalah 'super admin'
+
   const { query, setQuery } = useSearch();
   const [phaseFilter, setPhaseFilter] = useState<string>("all");
   const [locationFilter, setLocationFilter] = useState<string>("all");
@@ -90,6 +94,14 @@ const Projects = ({ projects, phases, teamSetups }: {
     });
   };
 
+  const handleExportExcel = () => {
+    // Mengarahkan ke route backend yang menangani export excel
+    // Menggunakan window.location agar browser menangani download file secara langsung
+    if (confirm("Unduh semua data project ke format Excel?")) {
+      window.location.href = route('projects.export');
+    }
+  };
+
   return (
     <div>
       <Head title="Projects" />
@@ -98,14 +110,25 @@ const Projects = ({ projects, phases, teamSetups }: {
         title="Projects"
         description="All hospital procurement engagements across regions."
         actions={
-          <Button
-            onClick={() => {
-              setEditingProject(null);
-              setOpen(true);
-            }}
-          >
-            <Plus className="mr-2 h-4 w-4" /> Add Project
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            {isSuperAdmin && (
+              <Button
+                variant="outline"
+                className="border-emerald-600 text-emerald-600 hover:bg-emerald-50"
+                onClick={handleExportExcel}
+              >
+                <Download className="mr-2 h-4 w-4" /> Export Excel
+              </Button>
+            )}
+            <Button
+              onClick={() => {
+                setEditingProject(null);
+                setOpen(true);
+              }}
+            >
+              <Plus className="mr-2 h-4 w-4" /> Add Project
+            </Button>
+          </div>
         }
       />
 
@@ -213,7 +236,7 @@ const Projects = ({ projects, phases, teamSetups }: {
         }}
         phases={phases}
         teamSetups={teamSetups}
-        project={editingProject} 
+        project={editingProject}
       />
     </div>
   );

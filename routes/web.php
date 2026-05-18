@@ -5,9 +5,8 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\MasterParameterController;
-use Illuminate\Foundation\Application;
+use App\Http\Controllers\AuditLogController;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -23,9 +22,10 @@ Route::middleware(['auth', 'verified', 'throttle:global'])->group(function () {
 
     // ─── DASHBOARD ───
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    Route::get('/audit-logs', [\App\Http\Controllers\AuditLogController::class, 'index'])->name('audit-logs');
+    Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs');
 
     // ─── PROJECTS ───
+    Route::get('projects/export', [ProjectController::class, 'export'])->name('projects.export');
     Route::resource('projects', ProjectController::class);
 
     // ─── USERS ───

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, router, Head } from "@inertiajs/react";
 import {
   ArrowLeft, Plus, MapPin, Calendar, Users, AlertTriangle,
-  TrendingUp, ArrowRight, ShieldAlert, CheckCircle, RotateCcw, Pencil
+  TrendingUp, ArrowRight, ShieldAlert, CheckCircle, RotateCcw, Pencil, Share2
 } from "lucide-react";
 import { PageHeader } from "@/Components/common/PageHeader";
 import { PhaseBadge } from "@/Components/projects/PhaseBadge";
@@ -88,13 +88,13 @@ interface ProjectDetailProps {
 
 /**
  * Project Detail Page Component
- * 
+ *
  * Displays comprehensive information about a specific project, including:
  * - Metadata (Manager, Location, Stakeholders)
  * - Weekly Updates Timeline
  * - Deliverables Table with Progress Tracking
  * - Bottlenecks Tracking with Resolution Status
- * 
+ *
  * @param {ProjectDetailProps} props - The properties for the project detail page
  */
 const ProjectDetail = ({
@@ -134,6 +134,62 @@ const ProjectDetail = ({
     bottlenecks.some((b) => daysSince(b.waitingSince) > 14) ? "High"
     : bottlenecks.some((b) => daysSince(b.waitingSince) > 7) ? "Medium" : "Low";
 
+  const handleShareWhatsApp = () => {
+    const activeBottlenecks = bottlenecks.filter(b => !b.isResolved);
+    const latestUpdate = updates[0];
+    const currentPhase = phases.find((p) => p.id === project.phaseId)?.label ?? "Unknown";
+
+    const deliverablesSummary = deliverables.length > 0
+      ? deliverables.map(d => {
+          const typeLabel = types.find(t => t.id === d.typeId)?.label ?? "—";
+          const statusLabel = statuses.find(s => s.id === d.statusId)?.label ?? "—";
+          return `• [${typeLabel}] ${d.description} -> *${statusLabel}* (PIC: ${d.pic})`;
+        }).join('\n')
+      : "Tidak ada deliverable ditracking.";
+
+    const bottlenecksSummary = activeBottlenecks.length > 0
+      ? activeBottlenecks.map(b => {
+          const days = daysSince(b.waitingSince);
+          return `• *Kendala:* ${b.bottleneckDescription}\n  *Menunggu:* ${b.waitingOn} (${days} hari)\n  *Rencana:* ${b.actionPlan}\n  *PIC:* ${b.picResponsible}`;
+        }).join('\n\n')
+      : "Tidak ada bottleneck aktif.";
+
+    const message = `*LAPORAN KOMPREHENSIF PROYEK*
+*${project.hospitalName}*
+-------------------------
+*Identitas Proyek:*
+• Kode: ${project.code}
+• Lokasi: ${project.location}
+• PM: ${project.projectManager}
+• PIC Client: ${project.clientPic}
+• Partner: ${project.partnerName ?? "Direct"}
+
+*Status Saat Ini:*
+• Fase: ${currentPhase}
+• Progres: ${completionPct}%
+• Risk Level: ${riskLevel}
+• Terakhir Update: ${fmtDate(project.updatedAt)}
+
+-------------------------
+*Weekly Highlight (${latestUpdate ? fmtShort(latestUpdate.createdAt) : '-'}):*
+${latestUpdate ? `*${latestUpdate.weeklyHighlight}*\n_${latestUpdate.detailUpdate}_` : 'Belum ada update.'}
+
+*Daftar Deliverables:*
+${deliverablesSummary}
+
+*Bottleneck & Kendala:*
+${bottlenecksSummary}
+
+-------------------------
+*Rencana Tindak Lanjut:*
+${latestUpdate?.nextAction ? `• ${latestUpdate.nextAction}` : '-'}
+
+_Laporan dihasilkan via Project Dashboard_`;
+
+    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+    window.open(whatsappUrl, '_blank');
+  };
+
   return (
     <>
       <Head title={project.hospitalName} />
@@ -147,6 +203,13 @@ const ProjectDetail = ({
         description={`Procurement project · ${project.location}`}
         actions={
           <div className="flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              className="border-green-600 text-green-600 hover:bg-green-50"
+              onClick={handleShareWhatsApp}
+            >
+              <Share2 className="mr-1.5 h-4 w-4" /> Share Report
+            </Button>
             <Button
               variant="outline"
               onClick={() => {
@@ -397,7 +460,7 @@ const ProjectDetail = ({
                     <TableRow
                       key={b.id}
                       className={cn(
-                        b.isResolved ? "bg-emerald-50/60 hover:bg-emerald-50/80 transition-colors" : 
+                        b.isResolved ? "bg-emerald-50/60 hover:bg-emerald-50/80 transition-colors" :
                         age === "danger" ? "bg-row-danger hover:bg-row-danger" :
                         "bg-row-warn hover:bg-row-warn" // Default Kuning untuk semua bottleneck yang masih Open
                       )}
@@ -452,8 +515,8 @@ const ProjectDetail = ({
                             variant={b.isResolved ? "ghost" : "outline"}
                             className={cn(
                               "h-7 text-xs",
-                              b.isResolved 
-                                ? "text-amber-600 hover:text-amber-700" 
+                              b.isResolved
+                                ? "text-amber-600 hover:text-amber-700"
                                 : "text-green-600 hover:text-green-700 border-green-200"
                             )}
                             onClick={() => {
@@ -540,7 +603,7 @@ const ProjectDetail = ({
         flags={flags}
         // Mapping terjadi di sini, mengonversi Bottleneck -> editData interface
         editData={
-          editingBottleneck 
+          editingBottleneck
             ? {
                 id: editingBottleneck.id,
                 description: editingBottleneck.bottleneckDescription, // Mapping
@@ -550,7 +613,7 @@ const ProjectDetail = ({
                 pic: editingBottleneck.picResponsible,                // Mapping
                 flagId: editingBottleneck.flagId,
                 isResolved: editingBottleneck.isResolved,
-              } 
+              }
             : undefined
         }
       />

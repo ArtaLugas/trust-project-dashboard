@@ -7,23 +7,22 @@ use App\Models\ProjectBottleneck;
 use App\Models\ProjectDeliverable;
 use App\Models\ProjectWeeklyUpdate;
 use App\Models\MasterParameter;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Carbon\Carbon;
 
 /**
  * Class DashboardController
- * 
+ *
  * Provides aggregated data and KPIs for the application dashboard.
- * 
+ *
  * @package App\Http\Controllers
  */
 class DashboardController extends Controller
 {
     /**
      * Display the application dashboard with KPIs and recent updates.
-     * 
+     *
      * @return \Inertia\Response|\Illuminate\Http\RedirectResponse
      */
     public function index()
@@ -55,10 +54,9 @@ class DashboardController extends Controller
         // Menghitung rata-rata progress dengan melakukan join ke tabel master status, abaikan yang N/A (is_excluded)
         $avgCompletion = round(
             ProjectDeliverable::whereIn('project_id', $projectIdsQuery)
+                ->whereHas('status', fn($q) => $q->where('is_excluded', false))
                 ->join('master_deliverable_statuses', 'project_deliverables.status_id', '=', 'master_deliverable_statuses.id')
-                ->where('master_deliverable_statuses.is_excluded', false)
-                ->selectRaw('AVG(master_deliverable_statuses.progress_percentage)')
-                ->value('avg')
+                ->avg('master_deliverable_statuses.progress_percentage') ?? 0
         );
 
         // 3. Kalkulasi Phase Breakdown
@@ -108,7 +106,7 @@ class DashboardController extends Controller
                 'totalProjects' => $totalProjects,
                 'openBottlenecks' => $openBottlenecks,
                 'dueThisWeek' => $dueThisWeek,
-                'avgCompletion' => round($avgCompletion ?? 0),
+                'avgCompletion' => $avgCompletion,
             ],
             'phaseBreakdown' => $phaseBreakdown,
             'recentUpdates' => $recentUpdates,

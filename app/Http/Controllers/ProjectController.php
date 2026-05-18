@@ -9,15 +9,16 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Illuminate\Database\Eloquent\Collection;
-use App\Models\AuditLog;
 use App\Traits\LogsActivity;
+use App\Exports\ProjectsExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 /**
  * Class ProjectController
- * 
+ *
  * Handles all project-related operations including CRUD for projects,
  * deliverables, bottlenecks, and weekly updates.
- * 
+ *
  * @package App\Http\Controllers
  */
 class ProjectController extends Controller
@@ -26,7 +27,7 @@ class ProjectController extends Controller
 
     /**
      * Display a listing of projects.
-     * 
+     *
      * @return \Inertia\Response
      */
     public function index()
@@ -60,8 +61,23 @@ class ProjectController extends Controller
     }
 
     /**
+     * Export all projects data to Excel.
+     *
+     * @return \Symfony\Component\HttpFoundation\BinaryFileResponse
+     */
+    public function export()
+    {
+        $user = Auth::user();
+        if ($user->role !== 'admin') {
+            abort(403, 'Unauthorized access.');
+        }
+
+        return Excel::download(new ProjectsExport, 'FMDS_Comprehensive_Report_' . now()->format('Y-m-d') . '.xlsx');
+    }
+
+    /**
      * Store a newly created project in storage.
-     * 
+     *
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\RedirectResponse
      */
@@ -97,7 +113,7 @@ class ProjectController extends Controller
 
     /**
      * Display the specified project with its sub-resources.
-     * 
+     *
      * @param  \App\Models\Project  $project
      * @return \Inertia\Response
      */
@@ -130,7 +146,7 @@ class ProjectController extends Controller
 
     /**
      * Update the specified project in storage.
-     * 
+     *
      * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\Project  $project
      * @return \Illuminate\Http\RedirectResponse
@@ -167,7 +183,7 @@ class ProjectController extends Controller
 
     /**
      * Remove the specified project and its related data from storage.
-     * 
+     *
      * @param  \App\Models\Project  $project
      * @return \Illuminate\Http\RedirectResponse
      */
@@ -189,7 +205,7 @@ class ProjectController extends Controller
 
     /**
      * Store a newly created deliverable for the project.
-     * 
+     *
      * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\Project  $project
      * @return \Illuminate\Http\RedirectResponse
@@ -204,7 +220,7 @@ class ProjectController extends Controller
 
     /**
      * Update the specified deliverable in storage.
-     * 
+     *
      * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\Project  $project
      * @param  string  $deliverableId
@@ -222,7 +238,7 @@ class ProjectController extends Controller
 
     /**
      * Remove the specified deliverable from storage.
-     * 
+     *
      * @param  \App\Models\Project  $project
      * @param  string  $deliverableId
      * @return \Illuminate\Http\RedirectResponse
@@ -242,7 +258,7 @@ class ProjectController extends Controller
 
     /**
      * Store a newly created bottleneck for the project.
-     * 
+     *
      * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\Project  $project
      * @return \Illuminate\Http\RedirectResponse
@@ -257,7 +273,7 @@ class ProjectController extends Controller
 
     /**
      * Update the specified bottleneck in storage.
-     * 
+     *
      * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\Project  $project
      * @param  string  $bottleneckId
@@ -301,7 +317,7 @@ class ProjectController extends Controller
 
     /**
      * Store a newly created weekly update for the project.
-     * 
+     *
      * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\Project  $project
      * @return \Illuminate\Http\RedirectResponse
